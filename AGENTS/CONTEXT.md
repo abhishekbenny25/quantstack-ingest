@@ -71,6 +71,15 @@ Constraints:
 - do not use any third party packages for tws interaction (only ibapi)
 - Use any other python packages.
 
+Historical data pacing / rate limit policy:
+- Respect IBKR historical data pacing conservatively.
+- Start with only 1 in-flight historical data request at a time.
+- Wait at least 1 second between launching new historical data requests.
+- Do not resend an identical historical request within 15 seconds.
+- Keep total historical requests well below IBKR pacing thresholds; target no more than 30 requests per 10 minutes unless testing proves a higher rate is stable.
+- If IBKR returns pacing, throttling, or disconnect-related errors, back off, log the event, and retry later rather than continuing at the same rate.
+- Favor correctness and connection stability over throughput.
+
 Git commit message prefixes:
 - feat - feature augmentation
 - fix - bugfixes
