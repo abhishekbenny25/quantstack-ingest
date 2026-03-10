@@ -41,7 +41,7 @@ Approximate runtime is 4 minutes.
 
 ## Change The Demo Inputs
 
-Edit [scripts/demo.py](C:/Users/abhis/Documents/0000 - Important/Python/codex-demo-quantstack/scripts/demo.py).
+Edit demos/ingestDemo.py
 
 The key arguments are:
 
