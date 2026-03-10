@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -23,7 +23,8 @@ def loadConfig(projectRoot: Path) -> AppConfig:
     statePath = projectRoot / os.getenv("STATE_PATH", "data/state/historyState.json")
 
     startDate = date.fromisoformat(os.getenv("START_DATE", "2023-01-01"))
-    endDateExclusive = date.fromisoformat(os.getenv("END_DATE_EXCLUSIVE", "2026-01-01"))
+    endDateExclusiveText = os.getenv("END_DATE_EXCLUSIVE")
+    endDateExclusive = date.fromisoformat(endDateExclusiveText) if endDateExclusiveText else _getDefaultEndDateExclusive()
 
     overwrite = os.getenv("OVERWRITE", "false").lower() == "true"
     symbolFilter = os.getenv("SYMBOL_FILTER", "AAPL").strip() or None
@@ -62,3 +63,7 @@ def _getEnvValue(keys: list[str], defaultValue: str) -> str:
         if value is not None:
             return value
     return defaultValue
+
+
+def _getDefaultEndDateExclusive() -> date:
+    return date.today() + timedelta(days=1)

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from dataclasses import replace
+from datetime import date, datetime, timezone
 from pathlib import Path
+from typing import Final
 
 from .aggregate import updateDailyAggregate
 from .config import loadConfig
@@ -16,8 +18,27 @@ from .storage.stateStore import StateStore
 from .universe import loadUniverse
 
 
-def runIngestion(projectRoot: Path) -> None:
+USE_CONFIG_SYMBOL_FILTER: Final = object()
+
+
+def runIngestion(
+    projectRoot: Path,
+    startDate: date | None = None,
+    endDateExclusive: date | None = None,
+    symbolFilter: str | None | object = USE_CONFIG_SYMBOL_FILTER,
+    overwrite: bool | None = None,
+) -> None:
     config = loadConfig(projectRoot)
+    shouldReplaceConfig = any(value is not None for value in [startDate, endDateExclusive, overwrite]) or symbolFilter is not USE_CONFIG_SYMBOL_FILTER
+    if shouldReplaceConfig:
+        config = replace(
+            config,
+            startDate=startDate if startDate is not None else config.startDate,
+            endDateExclusive=endDateExclusive if endDateExclusive is not None else config.endDateExclusive,
+            symbolFilter=config.symbolFilter if symbolFilter is USE_CONFIG_SYMBOL_FILTER else symbolFilter,
+            overwrite=overwrite if overwrite is not None else config.overwrite,
+        )
+
     runLogger = createRunLogger(config.logsDir)
     stateStore = StateStore(config.statePath)
 
@@ -26,6 +47,9 @@ def runIngestion(projectRoot: Path) -> None:
         f"Loaded ticker universe with {len(universeRows)} symbol(s).",
         event="universe_loaded",
         symbolCount=len(universeRows),
+        symbolFilter=config.symbolFilter,
+        startDate=config.startDate.isoformat(),
+        endDateExclusive=config.endDateExclusive.isoformat(),
     )
 
     client = IbkrClient()

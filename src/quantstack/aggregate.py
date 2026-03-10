@@ -1,8 +1,14 @@
 from __future__ import annotations
 
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 import pandas as pd
 
 from .storage.parquetStore import readDailyParquet, writeDailyParquet
+
+
+NEW_YORK_TZ = ZoneInfo("America/New_York")
 
 
 def updateDailyAggregate(intradayFrame: pd.DataFrame, dailyFilePath) -> int:
@@ -11,6 +17,11 @@ def updateDailyAggregate(intradayFrame: pd.DataFrame, dailyFilePath) -> int:
 
     aggregateInput = intradayFrame.copy()
     aggregateInput["date"] = aggregateInput["timestamp"].dt.tz_convert("America/New_York").dt.date
+
+    currentNewYorkDate = datetime.now(NEW_YORK_TZ).date()
+    aggregateInput = aggregateInput[aggregateInput["date"] < currentNewYorkDate]
+    if aggregateInput.empty:
+        return 0
 
     dailyFrame = (
         aggregateInput.groupby("date", as_index=False)
