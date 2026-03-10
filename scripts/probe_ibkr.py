@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from quantstack.config import loadConfig
-from quantstack.ibkr.client import IbkrClient
+from quantstack_ingest.config import loadConfig
+from quantstack_ingest.ibkr.client import IbkrClient
 
 
 def main() -> None:
