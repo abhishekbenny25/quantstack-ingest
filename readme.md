@@ -1,13 +1,107 @@
-# This is a test of codex as an agentic coding tool.
+# Quantstack-Ingest
 
-The objective of this project is to create a tool that downloads historical data from a ticker universe in a .csv file using codex.
+This project requires IBKR Trader Workstation (TWS) to be installed, running, and API-accessible on the local machine before the demo can work. The demo connects to your local TWS session and will not run without it.
 
-It will: 
-0) Ingest a ticker Universe (+ contract details)
-1) download 1min OHLCV data from 2023-01-01 to 2026-01-01 into parquet files 
-    - Partitioned by ticker and calendar quarter
-    - Files named "YYYYQ-TICKER-1m.parquet"
-    - Example: "202501-AAPL-1m.parquet"
-2) create day aggregates and store it in another directory.
-    - Not partitioned
-    - Files named "Ticker-1d.parquet"
+## Quick Start
+
+1. Install the package:
+
+```powershell
+py -3 -m pip install -e .
+```
+
+2. Confirm your `.env` has valid IBKR connection settings:
+
+```env
+ibkrHost = "localhost"
+ibkrPort = 7497
+ibkrClient = 7
+```
+
+3. Optional: verify the API handshake before a full run:
+
+```powershell
+py -3 scripts\probe_ibkr.py
+```
+
+4. Run the demo:
+
+```powershell
+py -3 scripts\demo.py
+```
+
+## What The Demo Does
+
+The demo currently runs:
+- all tickers in `tickerUniverse.csv`
+- from `2025-07-01`
+- through the present day because `endDateExclusive=None`
+
+## Change The Demo Inputs
+
+Edit [scripts/demo.py](C:/Users/abhis/Documents/0000 - Important/Python/codex-demo-quantstack/scripts/demo.py).
+
+The key arguments are:
+
+```python
+runIngestion(
+    projectRoot=projectRoot,
+    startDate=date(2025, 7, 1),
+    endDateExclusive=None,
+    symbolFilter=None,
+)
+```
+
+Meaning:
+- `startDate=date(2025, 7, 1)` sets the first requested date
+- `endDateExclusive=None` means run through the present day
+- `symbolFilter=None` means run all tickers in `tickerUniverse.csv`
+
+Examples:
+- one ticker only: `symbolFilter="AAPL"`
+- fixed window: `endDateExclusive=date(2026, 1, 1)`
+- all tickers for a shorter range: keep `symbolFilter=None` and adjust the dates
+
+## IBKR Config
+
+Connection settings come from `.env` in the repo root.
+
+Current keys:
+
+```env
+ibkrHost = "localhost"
+ibkrPort = 7497
+ibkrClient = 7
+```
+
+## Outputs
+
+Intraday parquet files:
+
+```text
+data/intraday/<SYMBOL>/YYYYQn-<SYMBOL>-1m.parquet
+```
+
+Daily parquet files:
+
+```text
+data/daily/<SYMBOL>-1d.parquet
+```
+
+State file:
+
+```text
+data/state/historyState.json
+```
+
+Run logs:
+
+```text
+logs/runs/YYYYMMDD-HHMMSS.log
+logs/runs/YYYYMMDD-HHMMSS.jsonl
+```
+
+## Notes
+
+- Daily aggregates exclude the current New York trading day, so mid-session runs do not write partial daily bars.
+- Existing valid quarter files are skipped unless overwrite is enabled in code or config.
