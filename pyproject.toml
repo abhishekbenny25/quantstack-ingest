@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantstack"
+version = "0.1.0"
+description = "IBKR historical market data ingestion pipeline"
+readme = "readme.md"
+requires-python = ">=3.11"
+dependencies = [
+  "ibapi",
+  "pandas>=2.2",
+  "pyarrow>=16.0",
+  "python-dotenv>=1.0",
+]
+
+[project.scripts]
+quantstack = "quantstack.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
