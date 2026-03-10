@@ -10,9 +10,9 @@ def main() -> None:
     projectRoot = Path(__file__).resolve().parents[1]
     runIngestion(
         projectRoot=projectRoot,
-        startDate=date(2025, 7, 1),
+        startDate=date(2025, 10, 1),
         endDateExclusive=None,  # None means run through the present day.
-        symbolFilter=None,  # None means all tickers in tickerUniverse.csv.
+        symbolFilter="QQQ",  # None means all tickers in tickerUniverse.csv.
     )
 
 

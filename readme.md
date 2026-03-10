@@ -14,8 +14,8 @@ py -3 -m pip install -e .
 
 ```env
 ibkrHost = "localhost"
-ibkrPort = 7497
-ibkrClient = 7
+ibkrPort = 7497 #This is the default host for paper trading
+ibkrClient = 0 #any integer.
 ```
 
 3. Optional: verify the API handshake before a full run:
@@ -27,15 +27,17 @@ py -3 scripts\probe_ibkr.py
 4. Run the demo:
 
 ```powershell
-py -3 scripts\demo.py
+py -3 demos\ingestDemo.py
 ```
 
 ## What The Demo Does
 
 The demo currently runs:
-- all tickers in `tickerUniverse.csv`
-- from `2025-07-01`
+- collects 1m bars from "QQQ" because `symbolFilter="QQQ"`
+- from `2025-10-01`
 - through the present day because `endDateExclusive=None`
+
+Approximate runtime is 4 minutes. 
 
 ## Change The Demo Inputs
 
